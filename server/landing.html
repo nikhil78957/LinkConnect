@@ -3,302 +3,514 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DeskLink — Fast, Portable Remote Desktop for Windows</title>
+  <title>DeskLink for Windows — Portable Remote Desktop</title>
   <style>
     :root {
-      --bg: #0b0d13;
-      --surface: #131722;
-      --surface-2: #1b2030;
-      --border: #272e42;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --primary: #ef4444;
-      --primary-hover: #dc2626;
-      --success: #22c55e;
-      --accent: #3b82f6;
+      --bg: #ffffff;
+      --bg-subtle: #f8fafc;
+      --ink: #0f172a;
+      --ink-2: #334155;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --brand: #d92d20;
+      --brand-dark: #b42318;
+      --ok: #16a34a;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    html { scroll-behavior: smooth; }
-    body { background: var(--bg); color: var(--text); line-height: 1.6; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
 
-    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
-    /* Navbar */
-    .navbar {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(11, 13, 19, 0.85);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
+    /* Header */
+    header {
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
-    .nav-inner {
-      height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    .nav {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 800; font-size: 18px; }
-    .brand-logo {
-      width: 34px; height: 34px; border-radius: 9px;
-      background: linear-gradient(135deg, #ef4444, #b91c1c);
-      display: grid; place-items: center; font-size: 14px; font-weight: 800;
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.01em;
     }
-    .nav-links { display: flex; align-items: center; gap: 26px; }
-    .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.15s; }
-    .nav-links a:hover { color: var(--text); }
-    .nav-right { display: flex; align-items: center; gap: 12px; }
-    .status-pill {
-      display: inline-flex; align-items: center; gap: 7px;
-      background: var(--surface-2); border: 1px solid var(--border);
-      padding: 6px 12px; border-radius: 999px; font-size: 12px; color: var(--muted);
+    .logo-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--brand);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px rgba(34,197,94,0.8); }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-2);
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .relay-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .relay-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
 
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      border-radius: 10px; font-weight: 600; text-decoration: none; cursor: pointer;
-      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--brand);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 9px 16px;
+      border-radius: 6px;
+      transition: background 0.15s;
     }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--primary); color: #fff; padding: 10px 18px; font-size: 14px; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-lg { padding: 14px 26px; font-size: 16px; }
-    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 14px 24px; font-size: 15px; }
-    .btn-outline:hover { border-color: #475569; background: var(--surface-2); }
+    .btn-download:hover { background: var(--brand-dark); }
+
+    .btn-primary-lg {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--brand);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 13px 22px;
+      border-radius: 7px;
+      transition: background 0.15s;
+    }
+    .btn-primary-lg:hover { background: var(--brand-dark); }
+
+    .btn-secondary-lg {
+      display: inline-flex;
+      align-items: center;
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 13px 20px;
+      border-radius: 7px;
+    }
+    .btn-secondary-lg:hover { background: var(--bg-subtle); border-color: #cbd5e1; }
 
     /* Hero */
     .hero {
-      padding: 76px 0 64px;
-      background: radial-gradient(circle at 70% 20%, rgba(239, 68, 68, 0.12), transparent 55%);
+      padding: 68px 0 72px;
+      border-bottom: 1px solid var(--line);
     }
-    .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center; }
-    .hero-tag {
-      display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.8px;
-      text-transform: uppercase; color: var(--primary);
-      background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3);
-      padding: 5px 12px; border-radius: 999px; margin-bottom: 18px;
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 56px;
+      align-items: center;
     }
-    .hero h1 { font-size: 48px; line-height: 1.12; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 18px; }
-    .hero p { font-size: 17px; color: var(--muted); margin-bottom: 28px; max-width: 520px; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 16px; }
-    .hero-meta { font-size: 13px; color: var(--muted); }
-
-    /* App Mockup */
-    .mockup {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); overflow: hidden;
+    .eyebrow {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--brand);
+      margin-bottom: 12px;
     }
-    .mockup-bar {
-      height: 38px; background: #0f121b; border-bottom: 1px solid var(--border);
-      padding: 0 14px; display: flex; align-items: center; justify-content: space-between;
+    h1 {
+      font-size: 42px;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      font-weight: 750;
+      color: var(--ink);
+      margin-bottom: 16px;
     }
-    .win-dots { display: flex; gap: 7px; }
-    .win-dots span { width: 10px; height: 10px; border-radius: 50%; background: #334155; }
-    .win-dots span:first-child { background: #ef4444; }
-    .win-dots span:nth-child(2) { background: #f59e0b; }
-    .win-dots span:nth-child(3) { background: #22c55e; }
-    .mockup-title { font-size: 11px; color: var(--muted); font-weight: 600; }
-    .mockup-body { padding: 22px; display: grid; gap: 16px; }
-    .mock-panel { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-    .mock-label { font-size: 10px; font-weight: 800; letter-spacing: 1px; color: var(--primary); margin-bottom: 8px; }
-    .mock-id { font-size: 28px; font-weight: 800; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
-    .mock-input-row { display: flex; gap: 10px; margin-top: 8px; }
-    .mock-input {
-      flex: 1; background: #0b0d13; border: 1px solid var(--border); border-radius: 8px;
-      padding: 10px 12px; color: var(--muted); font-size: 14px; font-weight: 600; letter-spacing: 1.5px;
+    .hero-copy {
+      font-size: 17px;
+      color: var(--ink-2);
+      margin-bottom: 28px;
+      max-width: 470px;
     }
-    .mock-btn { background: var(--primary); color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; }
-
-    /* Sections */
-    .section { padding: 72px 0; border-top: 1px solid var(--border); }
-    .section-head { text-align: center; max-width: 620px; margin: 0 auto 44px; }
-    .section-head h2 { font-size: 32px; font-weight: 800; margin-bottom: 10px; }
-    .section-head p { color: var(--muted); font-size: 15px; }
-
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px;
-      transition: border-color 0.15s, transform 0.15s;
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
     }
-    .card:hover { border-color: #3b445e; transform: translateY(-2px); }
-    .card-icon {
-      width: 40px; height: 40px; border-radius: 10px;
-      background: rgba(239, 68, 68, 0.12); color: var(--primary);
-      display: grid; place-items: center; font-weight: 800; font-size: 16px; margin-bottom: 14px;
+    .file-meta {
+      font-size: 13px;
+      color: var(--muted);
     }
-    .card h3 { font-size: 17px; margin-bottom: 8px; }
-    .card p { font-size: 14px; color: var(--muted); }
-
-    /* Steps */
-    .step-num {
-      display: inline-grid; place-items: center; width: 32px; height: 32px;
-      border-radius: 50%; background: var(--primary); color: #fff; font-weight: 800; font-size: 14px; margin-bottom: 14px;
+    .file-meta code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--ink-2);
     }
 
-    /* CTA Banner */
-    .cta-box {
-      background: linear-gradient(135deg, #1b2030, #131722);
-      border: 1px solid var(--border); border-radius: 18px;
-      padding: 48px 36px; text-align: center;
+    /* Authentic App Window Preview */
+    .app-frame {
+      background: #0f1117;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.14);
+      overflow: hidden;
+      color: #eef1f7;
     }
-    .cta-box h2 { font-size: 30px; margin-bottom: 10px; }
-    .cta-box p { color: var(--muted); max-width: 520px; margin: 0 auto 24px; }
+    .app-titlebar {
+      height: 36px;
+      background: #181b24;
+      border-bottom: 1px solid #2e3446;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #939bb0;
+    }
+    .app-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    .app-status i {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+    .app-content {
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 14px;
+    }
+    .app-box {
+      background: #181b24;
+      border: 1px solid #2e3446;
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .app-box-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #ef4444;
+      margin-bottom: 8px;
+    }
+    .app-id {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-variant-numeric: tabular-nums;
+      background: #222634;
+      border: 1px solid #2e3446;
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+    .app-sub {
+      font-size: 11px;
+      color: #939bb0;
+    }
+    .app-input {
+      background: #0f1117;
+      border: 1px solid #2e3446;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #e2e8f0;
+      margin: 10px 0;
+    }
+    .app-btn {
+      display: inline-block;
+      background: #ef4444;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 6px;
+    }
+
+    /* Capabilities Section */
+    .section {
+      padding: 64px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .section-subtle {
+      background: var(--bg-subtle);
+    }
+    .section-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .section-lead {
+      font-size: 15px;
+      color: var(--muted);
+      margin-bottom: 36px;
+      max-width: 600px;
+    }
+
+    .cap-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 32px 48px;
+    }
+    .cap-item h3 {
+      font-size: 16px;
+      font-weight: 650;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+    .cap-item p {
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+
+    /* Technical Spec Table */
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .spec-table tr { border-bottom: 1px solid var(--line); }
+    .spec-table tr:last-child { border-bottom: none; }
+    .spec-table th, .spec-table td {
+      text-align: left;
+      padding: 14px 18px;
+      font-size: 14px;
+    }
+    .spec-table th {
+      width: 240px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--bg-subtle);
+    }
+    .spec-table td { color: var(--ink-2); }
+    .spec-table code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
 
     /* Footer */
     footer {
-      border-top: 1px solid var(--border); padding: 28px 0;
-      color: var(--muted); font-size: 13px;
+      padding: 32px 0;
+      font-size: 13px;
+      color: var(--muted);
     }
-    .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .footer-inner a { color: var(--muted); text-decoration: none; }
-    .footer-inner a:hover { color: var(--text); }
+    .foot-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .foot-links {
+      display: flex;
+      gap: 20px;
+    }
+    .foot-links a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .foot-links a:hover { color: var(--ink); }
 
-    @media (max-width: 900px) {
-      .hero-grid, .grid-3 { grid-template-columns: 1fr; }
-      .hero h1 { font-size: 36px; }
+    @media (max-width: 860px) {
+      .hero-grid, .cap-grid, .app-content { grid-template-columns: 1fr; }
+      h1 { font-size: 34px; }
       .nav-links { display: none; }
+      .spec-table th { width: 140px; }
     }
   </style>
 </head>
 <body>
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="#" class="brand">
-        <div class="brand-logo">DL</div>
+  <header>
+    <div class="wrap nav">
+      <a href="#" class="logo">
+        <span class="logo-mark">DL</span>
         <span>DeskLink</span>
       </a>
       <nav class="nav-links">
-        <a href="#features">Features</a>
-        <a href="#how-it-works">How It Works</a>
-        <a href="#download">Download</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#specs">Specifications</a>
+        <a href="https://github.com/nikhil78957/LinkConnect" target="_blank" rel="noopener">GitHub</a>
       </nav>
-      <div class="nav-right">
-        <div class="status-pill"><span class="dot"></span> {{ACTIVE_PEERS}} Online</div>
-        <a href="/download" class="btn btn-primary">Download .exe</a>
+      <div class="nav-actions">
+        <span class="relay-status" title="Live signaling relay status">
+          <span class="relay-dot"></span>
+          Relay online ({{ACTIVE_PEERS}} active)
+        </span>
+        <a href="/download" class="btn-download">Download</a>
       </div>
     </div>
   </header>
 
-  <section class="hero">
-    <div class="container hero-grid">
-      <div>
-        <span class="hero-tag">Portable Windows App</span>
-        <h1>Remote Desktop.<br />Zero Installation.</h1>
-        <p>
-          Connect to any Windows PC from anywhere in seconds. Just download and run a single portable
-          <code>.exe</code> — share screens, control mouse &amp; keyboard, sync clipboard, and transfer files.
-        </p>
-        <div class="hero-actions">
-          <a href="/download" class="btn btn-primary btn-lg">Download DeskLink-Portable.exe</a>
-          <a href="https://github.com/nikhil78957/LinkConnect" target="_blank" rel="noopener" class="btn btn-outline">View Source on GitHub</a>
-        </div>
-        <div class="hero-meta">Windows 10 / 11 (64-bit) &bull; v1.0.0 &bull; ~78 MB Single Executable</div>
-      </div>
-
-      <div class="mockup" aria-hidden="true">
-        <div class="mockup-bar">
-          <div class="win-dots"><span></span><span></span><span></span></div>
-          <div class="mockup-title">DeskLink — Remote Desktop</div>
-          <div style="width: 36px;"></div>
-        </div>
-        <div class="mockup-body">
-          <div class="mock-panel">
-            <div class="mock-label">THIS DESK</div>
-            <div class="mock-id">482 910 374</div>
-            <div style="font-size: 12px; color: #22c55e; margin-top: 6px;">● Connected to Signaling Server</div>
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">DeskLink 1.0 for Windows</div>
+          <h1>Remote desktop access in a single portable executable.</h1>
+          <p class="hero-copy">
+            Share a screen or take remote control of any Windows 10/11 PC over WebRTC.
+            No installer, no administrator setup, and no external dependencies.
+          </p>
+          <div class="cta-row">
+            <a href="/download" class="btn-primary-lg">Download for Windows (x64)</a>
+            <a href="https://github.com/nikhil78957/LinkConnect" target="_blank" rel="noopener" class="btn-secondary-lg">Source Code</a>
           </div>
-          <div class="mock-panel">
-            <div class="mock-label">REMOTE DESK</div>
-            <div style="font-size: 13px; color: #94a3b8;">Enter 9-digit DeskLink ID</div>
-            <div class="mock-input-row">
-              <div class="mock-input">739 204 815</div>
-              <div class="mock-btn">Connect</div>
+          <div class="file-meta">
+            <code>DeskLink-Portable.exe</code> &middot; 78.0 MB &middot; Windows 10 / 11 (64-bit)
+          </div>
+        </div>
+
+        <div class="app-frame" aria-label="DeskLink application interface preview">
+          <div class="app-titlebar">
+            <span>DeskLink — Remote Desktop</span>
+            <span class="app-status"><i></i> Online</span>
+          </div>
+          <div class="app-content">
+            <div class="app-box">
+              <div class="app-box-label">THIS DESK</div>
+              <div class="app-id">482 910 374</div>
+              <div class="app-sub">Unattended Access: Configurable</div>
+            </div>
+            <div class="app-box">
+              <div class="app-box-label">REMOTE DESK</div>
+              <div class="app-sub">Enter partner 9-digit Desk ID</div>
+              <div class="app-input">739 204 815</div>
+              <span class="app-btn">Connect</span>
             </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section id="features" class="section">
-    <div class="container">
-      <div class="section-head">
-        <h2>Everything you need for remote support</h2>
-        <p>Built on WebRTC peer-to-peer streaming and native Windows input control—no third-party runtimes required.</p>
-      </div>
-      <div class="grid-3">
-        <div class="card">
-          <div class="card-icon">EXE</div>
-          <h3>Single Portable Executable</h3>
-          <p>No installer, no admin setup, and no Python or Node.js needed. Double-click and start connecting.</p>
-        </div>
-        <div class="card">
-          <div class="card-icon">P2P</div>
-          <h3>Low-Latency WebRTC Video</h3>
-          <p>Hardware-accelerated screen capture with multi-monitor selection and live resolution &amp; FPS stats.</p>
-        </div>
-        <div class="card">
-          <div class="card-icon">IO</div>
-          <h3>Native Mouse &amp; Keyboard</h3>
-          <p>Precision remote pointer, scroll wheel, and keyboard shortcuts powered by Windows SendInput.</p>
-        </div>
-        <div class="card">
-          <div class="card-icon">ID</div>
-          <h3>9-Digit Pairing &amp; Permissions</h3>
-          <p>Accept or decline incoming requests and toggle mouse/keyboard, clipboard, or file access per session.</p>
-        </div>
-        <div class="card">
-          <div class="card-icon">PW</div>
-          <h3>Unattended Access</h3>
-          <p>Set an optional SHA-256 hashed password to connect to your own machines anytime without clicking Accept.</p>
-        </div>
-        <div class="card">
-          <div class="card-icon">ZIP</div>
-          <h3>Drag-and-Drop File Transfer</h3>
-          <p>Drop files right onto the remote screen to send them over encrypted WebRTC DataChannels with live progress.</p>
+    <section id="capabilities" class="section section-subtle">
+      <div class="wrap">
+        <h2 class="section-title">Built for direct, low-overhead support</h2>
+        <p class="section-lead">Everything runs inside a self-contained desktop binary backed by a lightweight WebSocket relay.</p>
+        <div class="cap-grid">
+          <div class="cap-item">
+            <h3>Zero-install portability</h3>
+            <p>Send <code>DeskLink-Portable.exe</code> to anyone and run it directly. Configuration and your persistent 9-digit ID are stored locally per user.</p>
+          </div>
+          <div class="cap-item">
+            <h3>Peer-to-peer WebRTC video</h3>
+            <p>Captures your selected monitor using Electron desktop capture and streams directly between peers with STUN NAT traversal and optional TURN.</p>
+          </div>
+          <div class="cap-item">
+            <h3>Native Windows input injection</h3>
+            <p>Remote pointer movement, clicks, scroll wheel, and keyboard combinations map directly to Windows <code>SendInput</code> virtual-screen coordinates.</p>
+          </div>
+          <div class="cap-item">
+            <h3>Interactive or unattended access</h3>
+            <p>Approve incoming connections with per-session toggles (control, clipboard, file transfer) or enable a SHA-256 hashed unattended password.</p>
+          </div>
+          <div class="cap-item">
+            <h3>Drag-and-drop file transfer</h3>
+            <p>Drop files onto the remote viewer window or use the file drawer to transfer files over encrypted WebRTC DataChannels straight to Downloads.</p>
+          </div>
+          <div class="cap-item">
+            <h3>Clipboard synchronization</h3>
+            <p>Push local clipboard text to the remote machine or pull remote clipboard text back with a single click from the session toolbar.</p>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section id="how-it-works" class="section">
-    <div class="container">
-      <div class="section-head">
-        <h2>Connect in 3 simple steps</h2>
-        <p>Works across home Wi-Fi, office networks, and mobile hotspots.</p>
+    <section id="specs" class="section">
+      <div class="wrap">
+        <h2 class="section-title">Technical specifications</h2>
+        <p class="section-lead">Open-source architecture with configurable signaling and ICE servers.</p>
+        <table class="spec-table">
+          <tr>
+            <th>Operating System</th>
+            <td>Windows 10 / Windows 11 (x64)</td>
+          </tr>
+          <tr>
+            <th>Distribution</th>
+            <td>Single portable executable (<code>DeskLink-Portable.exe</code>, ~78 MB)</td>
+          </tr>
+          <tr>
+            <th>Media &amp; Data Transport</th>
+            <td>WebRTC (<code>RTCPeerConnection</code> + ordered <code>RTCDataChannel</code>)</td>
+          </tr>
+          <tr>
+            <th>Signaling Relay</th>
+            <td>WebSocket over TLS (<code>wss://desklink-signaling-cfmc.onrender.com</code>)</td>
+          </tr>
+          <tr>
+            <th>Input Engine</th>
+            <td>Windows <code>user32.dll</code> <code>SendInput</code> (no external drivers)</td>
+          </tr>
+          <tr>
+            <th>Source Repository</th>
+            <td><a href="https://github.com/nikhil78957/LinkConnect" target="_blank" rel="noopener">github.com/nikhil78957/LinkConnect</a></td>
+          </tr>
+        </table>
       </div>
-      <div class="grid-3">
-        <div class="card">
-          <div class="step-num">1</div>
-          <h3>Download &amp; Run</h3>
-          <p>Download <strong>DeskLink-Portable.exe</strong> on both Windows PCs. No installation wizard required.</p>
-        </div>
-        <div class="card">
-          <div class="step-num">2</div>
-          <h3>Share Your 9-Digit ID</h3>
-          <p>Send your 9-digit Desk ID to your partner, or enable an Unattended Access password for instant login.</p>
-        </div>
-        <div class="card">
-          <div class="step-num">3</div>
-          <h3>Accept &amp; Control</h3>
-          <p>Choose which monitor and permissions to allow, click Accept, and control the remote desktop live.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="download" class="section">
-    <div class="container">
-      <div class="cta-box">
-        <h2>Ready to connect?</h2>
-        <p>Get DeskLink Portable for Windows 10 &amp; 11. Free, open-source, and ready to run anywhere.</p>
-        <a href="/download" class="btn btn-primary btn-lg">Download DeskLink-Portable.exe</a>
-      </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
   <footer>
-    <div class="container footer-inner">
-      <div>DeskLink &bull; Portable Remote Desktop</div>
-      <div>
-        <a href="/health">Server Health</a> &nbsp;&bull;&nbsp;
+    <div class="wrap foot-row">
+      <div>DeskLink v1.0.0</div>
+      <div class="foot-links">
+        <a href="/download">Download</a>
+        <a href="/health">Relay Health</a>
         <a href="https://github.com/nikhil78957/LinkConnect" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
