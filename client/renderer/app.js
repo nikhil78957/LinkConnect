@@ -823,7 +823,7 @@
 
   openSettingsBtn.addEventListener('click', () => {
     settingsAliasInput.value = config.alias || '';
-    settingsServerInput.value = config.signalingUrl || 'ws://localhost:8080';
+    settingsServerInput.value = config.signalingUrl || 'wss://desklink-signaling-cfmc.onrender.com';
     settingsIceInput.value = JSON.stringify(config.iceServers || []);
     settingsModal.classList.remove('hidden');
   });
@@ -841,7 +841,7 @@
 
     config = await api.saveConfig({
       alias: settingsAliasInput.value.trim() || 'Windows PC',
-      signalingUrl: settingsServerInput.value.trim() || 'ws://localhost:8080',
+      signalingUrl: settingsServerInput.value.trim() || 'wss://desklink-signaling-cfmc.onrender.com',
       iceServers,
     });
     myAliasText.textContent = config.alias;

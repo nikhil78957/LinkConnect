@@ -27,7 +27,7 @@ function loadConfig() {
   const defaults = {
     deskId: null,
     alias: os.hostname() || 'Windows PC',
-    signalingUrl: process.env.DESKLINK_SERVER || 'ws://localhost:8080',
+    signalingUrl: process.env.DESKLINK_SERVER || 'wss://desklink-signaling-cfmc.onrender.com',
     unattendedEnabled: false,
     unattendedHash: null,
     recentDesks: [],
