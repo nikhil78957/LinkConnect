@@ -71,17 +71,18 @@ function renderLandingPage(activePeers) {
 }
 
 const server = http.createServer((req, res) => {
-  if (req.url === '/') {
+  const urlPath = (req.url || '/').split('?')[0];
+  if (urlPath === '/') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(renderLandingPage(peers.size));
     return;
   }
-  if (req.url === '/download') {
+  if (urlPath === '/download') {
     res.writeHead(302, { Location: DOWNLOAD_URL });
     res.end();
     return;
   }
-  if (req.url === '/health') {
+  if (urlPath === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ ok: true, service: 'desklink-signaling', peers: peers.size }));
     return;
