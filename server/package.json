@@ -1,0 +1,12 @@
+{
+  "name": "desklink-signaling-server",
+  "version": "1.0.0",
+  "description": "WebSocket signaling server for DeskLink (AnyDesk clone)",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

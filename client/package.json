@@ -1,0 +1,40 @@
+{
+  "name": "desklink",
+  "version": "1.0.0",
+  "author": "DeskLink",
+  "description": "DeskLink - Portable AnyDesk Clone built with Electron & WebRTC",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:exe": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.desklink.app",
+    "productName": "DeskLink",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "input-injector.js",
+      "renderer/**/*"
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "DeskLink-Portable.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^35.1.5",
+    "electron-builder": "^25.1.8"
+  }
+}

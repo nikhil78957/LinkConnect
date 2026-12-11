@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeskLink — Remote Desktop</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">DL</div>
+      <div>
+        <div class="brand-name">DeskLink</div>
+        <div class="brand-sub">Portable Remote Desktop</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div id="statusBadge" class="status-badge offline">
+        <span class="dot"></span>
+        <span id="statusText">Connecting...</span>
+      </div>
+      <button id="openSettingsBtn" class="btn btn-ghost">Settings</button>
+    </div>
+  </header>
+
+  <!-- Main Dashboard -->
+  <main id="dashboardView" class="dashboard">
+    <section class="panel this-desk">
+      <div class="panel-label">THIS DESK</div>
+      <div class="desk-id-row">
+        <span id="myDeskId" class="desk-id">--- --- ---</span>
+        <button id="copyIdBtn" class="btn btn-secondary" title="Copy Desk ID">Copy</button>
+      </div>
+      <div class="alias-row">
+        <span class="muted">Alias:</span>
+        <strong id="myAliasText">Windows PC</strong>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="unattended-box">
+        <div class="unattended-header">
+          <div>
+            <div class="section-title">Unattended Access</div>
+            <div class="muted small">Allow instant connection using a password</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="unattendedToggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div id="unattendedPasswordRow" class="password-setup hidden">
+          <input type="password" id="unattendedPasswordInput" placeholder="Set unattended password..." />
+          <button id="saveUnattendedBtn" class="btn btn-primary btn-sm">Save</button>
+        </div>
+      </div>
+
+      <div id="hostSessionBanner" class="host-banner hidden">
+        <div class="host-banner-dot"></div>
+        <div class="host-banner-info">
+          <div class="host-banner-title">Remote Peer Connected</div>
+          <div id="hostPeerLabel" class="muted small">---</div>
+        </div>
+        <button id="hostDisconnectBtn" class="btn btn-danger btn-sm">End Session</button>
+      </div>
+    </section>
+
+    <section class="panel remote-desk">
+      <div class="panel-label">REMOTE DESK</div>
+      <h2>Connect to a Remote Computer</h2>
+      <p class="muted">Enter the 9-digit DeskLink ID of the computer you want to control.</p>
+
+      <form id="connectForm" class="connect-form">
+        <input
+          type="text"
+          id="remoteIdInput"
+          class="remote-id-input"
+          placeholder="e.g. 482 910 374"
+          maxlength="14"
+          autocomplete="off"
+        />
+        <button type="submit" id="connectBtn" class="btn btn-primary btn-lg">Connect</button>
+      </form>
+
+      <div id="connectError" class="error-banner hidden"></div>
+
+      <div class="recent-section">
+        <div class="section-title">Recent Desks</div>
+        <div id="recentDesksList" class="recent-list">
+          <div class="muted small">No recent connections yet.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Active Remote Viewer -->
+  <section id="viewerView" class="viewer hidden">
+    <div class="viewer-toolbar">
+      <div class="toolbar-left">
+        <span class="live-pill">LIVE</span>
+        <span id="viewerPeerName" class="viewer-peer">---</span>
+        <span id="viewerStats" class="viewer-stats">--</span>
+      </div>
+      <div class="toolbar-actions">
+        <label class="toolbar-toggle" title="Enable/disable sending mouse & keyboard">
+          <input type="checkbox" id="controlToggle" checked />
+          <span>Control</span>
+        </label>
+        <button id="syncClipboardBtn" class="btn btn-ghost btn-sm" title="Send local clipboard to remote">
+          Send Clipboard
+        </button>
+        <button id="pullClipboardBtn" class="btn btn-ghost btn-sm" title="Pull remote clipboard to local">
+          Get Clipboard
+        </button>
+        <button id="toggleFilesBtn" class="btn btn-secondary btn-sm">Files</button>
+        <button id="fullscreenBtn" class="btn btn-ghost btn-sm">Fullscreen</button>
+        <button id="disconnectBtn" class="btn btn-danger btn-sm">Disconnect</button>
+      </div>
+    </div>
+
+    <div id="videoStage" class="video-stage" tabindex="0">
+      <video id="remoteVideo" autoplay playsinline></video>
+      <div id="dropOverlay" class="drop-overlay hidden">
+        <div class="drop-box">Drop files here to send to remote desk</div>
+      </div>
+    </div>
+
+    <!-- File Transfer Drawer -->
+    <aside id="fileDrawer" class="file-drawer hidden">
+      <div class="drawer-header">
+        <strong>File Transfer</strong>
+        <button id="closeFilesBtn" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+      <div id="drawerDropZone" class="drawer-dropzone">
+        <p>Drag &amp; drop files here</p>
+        <button id="pickFilesBtn" class="btn btn-primary btn-sm">Browse Files</button>
+      </div>
+      <div id="fileTransferList" class="transfer-list"></div>
+    </aside>
+  </section>
+
+  <!-- Incoming Connection Modal -->
+  <div id="incomingModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-badge">Incoming Connection</div>
+      <h3 id="incomingPeerTitle">Desk --- --- ---</h3>
+      <p class="muted">wants to view and control your screen.</p>
+
+      <div class="permissions-list">
+        <label><input type="checkbox" id="permControl" checked /> Allow Mouse &amp; Keyboard Control</label>
+        <label><input type="checkbox" id="permClipboard" checked /> Allow Clipboard Sync</label>
+        <label><input type="checkbox" id="permFile" checked /> Allow File Transfer</label>
+      </div>
+
+      <div id="hostMonitorPicker" class="monitor-picker">
+        <div class="section-title">Select Screen to Share</div>
+        <div id="monitorOptions" class="monitor-grid"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="rejectBtn" class="btn btn-danger">Decline</button>
+        <button id="acceptBtn" class="btn btn-primary">Accept</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password Prompt Modal (for Unattended Connect) -->
+  <div id="passwordModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-badge">Unattended Access</div>
+      <h3>Enter Password</h3>
+      <p id="passwordPromptSub" class="muted">Enter password for remote desk or request interactive accept.</p>
+      <input type="password" id="connectPasswordInput" class="full-input" placeholder="Unattended password..." />
+      <div class="modal-actions">
+        <button id="cancelPassBtn" class="btn btn-ghost">Cancel</button>
+        <button id="askInteractiveBtn" class="btn btn-secondary">Ask User Instead</button>
+        <button id="submitPassBtn" class="btn btn-primary">Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-card">
+      <h3>Settings</h3>
+      <div class="form-field">
+        <label>Desk Alias</label>
+        <input type="text" id="settingsAliasInput" class="full-input" placeholder="My Windows PC" />
+      </div>
+      <div class="form-field">
+        <label>Signaling Server URL (ws:// or wss://)</label>
+        <input type="text" id="settingsServerInput" class="full-input" placeholder="ws://localhost:8080" />
+        <div class="muted small">Deploy server/ to Render/Railway/VPS and use wss:// for internet access.</div>
+      </div>
+      <div class="form-field">
+        <label>Optional TURN Server JSON (for strict NATs)</label>
+        <textarea id="settingsIceInput" class="full-input" rows="3" placeholder='[{"urls":"stun:stun.l.google.com:19302"}]'></textarea>
+      </div>
+      <div class="modal-actions">
+        <button id="closeSettingsBtn" class="btn btn-ghost">Cancel</button>
+        <button id="saveSettingsBtn" class="btn btn-primary">Save &amp; Reconnect</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
