@@ -1,4 +1,6 @@
 const http = require('http');
+const fs = require('fs');
+const path = require('path');
 const { WebSocketServer, WebSocket } = require('ws');
 
 const PORT = Number(process.env.PORT || 8080);
@@ -29,45 +31,10 @@ const DOWNLOAD_URL =
   process.env.DOWNLOAD_URL ||
   'https://github.com/nikhil78957/LinkConnect/releases/latest/download/DeskLink-Portable.exe';
 
+const LANDING_HTML = fs.readFileSync(path.join(__dirname, 'landing.html'), 'utf8');
+
 function renderLandingPage(activePeers) {
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DeskLink — Portable Remote Desktop</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: #0f1117; color: #eef1f7; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
-    .card { max-width: 640px; width: 100%; background: #181b24; border: 1px solid #2e3446; border-radius: 16px; padding: 36px; }
-    .badge { display: inline-flex; align-items: center; gap: 8px; background: #222634; border: 1px solid #2e3446; padding: 6px 12px; border-radius: 999px; font-size: 12px; margin-bottom: 18px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px rgba(34,197,94,0.7); }
-    h1 { font-size: 32px; margin-bottom: 10px; }
-    p { color: #939bb0; line-height: 1.6; margin-bottom: 24px; }
-    .cta { display: inline-block; background: #ef4444; color: #fff; text-decoration: none; font-weight: 700; padding: 14px 26px; border-radius: 10px; font-size: 16px; transition: background 0.15s; }
-    .cta:hover { background: #dc2626; }
-    .meta { margin-top: 12px; font-size: 12px; color: #939bb0; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 28px; }
-    .feat { background: #222634; border: 1px solid #2e3446; border-radius: 10px; padding: 14px; font-size: 13px; }
-    .feat strong { display: block; margin-bottom: 4px; color: #fff; }
-    .feat span { color: #939bb0; font-size: 12px; }
-  </style>
-</head>
-<body>
-  <main class="card">
-    <div class="badge"><span class="dot"></span> Signaling Server Online &bull; ${activePeers} Active Desk(s)</div>
-    <h1>DeskLink Remote Desktop</h1>
-    <p>Download and run a single portable <code>.exe</code> to share your screen or control another Windows PC from anywhere—no installation or extra software required.</p>
-    <a class="cta" href="/download">Download DeskLink-Portable.exe</a>
-    <div class="meta">Windows 10 / 11 (64-bit) &bull; Portable Single Executable (~78 MB)</div>
-    <div class="grid">
-      <div class="feat"><strong>9-Digit Desk ID</strong><span>Instant pairing with Accept/Reject or unattended password.</span></div>
-      <div class="feat"><strong>Remote Control</strong><span>Low-latency WebRTC video with native mouse &amp; keyboard.</span></div>
-      <div class="feat"><strong>Files &amp; Clipboard</strong><span>Drag-and-drop file transfer &amp; 1-click clipboard sync.</span></div>
-    </div>
-  </main>
-</body>
-</html>`;
+  return LANDING_HTML.replace('{{ACTIVE_PEERS}}', String(activePeers));
 }
 
 const server = http.createServer((req, res) => {
